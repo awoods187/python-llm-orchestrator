@@ -1,0 +1,108 @@
+# Pre-commit hooks configuration
+# This configuration MUST match the CI workflow exactly
+# Install: pip install pre-commit && pre-commit install
+# Run manually: pre-commit run --all-files
+
+repos:
+  # ============================================================================
+  # General file checks
+  # ============================================================================
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v4.5.0
+    hooks:
+      - id: trailing-whitespace
+        name: Trim trailing whitespace
+      - id: end-of-file-fixer
+        name: Fix end of files
+      - id: check-yaml
+        name: Check YAML syntax
+        args: ['--safe']
+      - id: check-toml
+        name: Check TOML syntax
+      - id: check-json
+        name: Check JSON syntax
+      - id: check-added-large-files
+        name: Check for large files
+        args: ['--maxkb=1000']
+      - id: check-merge-conflict
+        name: Check for merge conflicts
+      - id: debug-statements
+        name: Check for debug statements
+
+  # ============================================================================
+  # Python code formatting (Black)
+  # MUST match CI configuration
+  # ============================================================================
+  - repo: https://github.com/psf/black
+    rev: 23.12.1
+    hooks:
+      - id: black
+        name: Format code with Black
+        language_version: python3.11
+        args: ['--line-length=88']  # Matches pyproject.toml
+
+  # ============================================================================
+  # Python linting (Ruff)
+  # MUST match CI configuration
+  # ============================================================================
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.1.11
+    hooks:
+      - id: ruff
+        name: Lint with Ruff
+        args: ['--fix', '--exit-non-zero-on-fix']
+
+  # ============================================================================
+  # Python type checking (MyPy) - advisory only
+  # ============================================================================
+  - repo: https://github.com/pre-commit/mirrors-mypy
+    rev: v1.8.0
+    hooks:
+      - id: mypy
+        name: Type check with MyPy
+        additional_dependencies:
+          - types-PyYAML
+          - pydantic
+        args: ['--install-types', '--non-interactive', '--ignore-missing-imports']
+        # Don't fail on type errors during development
+        verbose: true
+        pass_filenames: false
+        # Run on specific directories
+        files: ^llm_orchestrator/
+
+  # ============================================================================
+  # Security checks (Bandit)
+  # ============================================================================
+  - repo: https://github.com/PyCQA/bandit
+    rev: 1.7.6
+    hooks:
+      - id: bandit
+        name: Security check with Bandit
+        args: ['-c', 'pyproject.toml', '-r', 'llm_orchestrator/']
+        additional_dependencies: ['bandit[toml]']
+        # Don't fail on security warnings during development
+        verbose: true
+
+# Configuration
+default_language_version:
+  python: python3.11
+
+# Fail fast on first error
+fail_fast: false
+
+# Exclude files/directories
+exclude: |
+  (?x)^(
+      \.git/|
+      \.venv/|
+      venv/|
+      \.pytest_cache/|
+      __pycache__/|
+      \.mypy_cache/|
+      \.ruff_cache/|
+      htmlcov/|
+      dist/|
+      build/|
+      \.eggs/|
+      .*\.egg-info/
+  )

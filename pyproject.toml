@@ -1,0 +1,183 @@
+[build-system]
+requires = ["setuptools>=61.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "llm-orchestrator"
+version = "0.1.0"
+description = "A unified interface for multi-provider LLM orchestration with OpenAI, Anthropic, and Google Gemini"
+readme = "README.md"
+requires-python = ">=3.9"
+license = {text = "MIT"}
+authors = [
+    {name = "Andy Woods", email = "awoods187@gmail.com"}
+]
+keywords = ["llm", "openai", "anthropic", "gemini", "orchestration", "ai"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+]
+
+dependencies = [
+    "openai>=1.0.0",
+    "anthropic>=0.18.0",
+    "google-generativeai>=0.3.0",
+    "pyyaml>=6.0",
+    "pydantic>=2.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.0.0",
+    "pytest-cov>=4.0.0",
+    "pytest-asyncio>=0.21.0",
+    "black>=23.0.0",
+    "mypy>=1.0.0",
+    "ruff>=0.1.0",
+    "bandit[toml]>=1.7.0",
+    "safety>=2.3.0",
+    "pip-audit>=2.6.0",
+    "pre-commit>=3.5.0",
+    "build>=1.0.0",
+    "twine>=4.0.0",
+    "check-manifest>=0.49",
+]
+
+[tool.setuptools]
+packages = ["llm_orchestrator"]
+
+[tool.black]
+line-length = 88
+target-version = ["py39", "py310", "py311", "py312"]
+
+[tool.mypy]
+python_version = "3.9"
+warn_return_any = true
+warn_unused_configs = true
+disallow_untyped_defs = true
+disallow_any_unimported = false
+no_implicit_optional = true
+warn_redundant_casts = true
+warn_unused_ignores = true
+warn_no_return = true
+check_untyped_defs = true
+strict_equality = true
+
+[tool.pytest.ini_options]
+testpaths = ["llm_orchestrator/tests"]
+python_files = ["test_*.py"]
+python_classes = ["Test*"]
+python_functions = ["test_*"]
+addopts = "-v --cov=llm_orchestrator --cov-report=term-missing --cov-report=html"
+markers = [
+    "integration: marks tests as integration tests (require real API keys)",
+    "unit: marks tests as unit tests (no external dependencies)",
+]
+
+[tool.ruff]
+line-length = 88
+target-version = "py39"
+
+# Comprehensive rule selection for production-quality code
+select = [
+    "E",    # pycodestyle errors
+    "F",    # pyflakes
+    "I",    # isort
+    "N",    # pep8-naming
+    "W",    # pycodestyle warnings
+    "UP",   # pyupgrade
+    "B",    # flake8-bugbear
+    "C4",   # flake8-comprehensions
+    "DTZ",  # flake8-datetimez
+    "EM",   # flake8-errmsg
+    "PIE",  # flake8-pie
+    "PT",   # flake8-pytest-style
+    "Q",    # flake8-quotes
+    "RET",  # flake8-return
+    "SIM",  # flake8-simplify
+    "TID",  # flake8-tidy-imports
+    "ARG",  # flake8-unused-arguments
+    "PGH",  # pygrep-hooks
+    "PLE",  # pylint errors
+    "PLW",  # pylint warnings
+    "RUF",  # ruff-specific rules
+]
+
+# Ignore specific rules (add as needed)
+ignore = [
+    "E501",   # line too long (handled by black)
+    "PLW2901", # redefined-loop-name (sometimes needed)
+]
+
+# Exclude common directories
+exclude = [
+    ".git",
+    ".venv",
+    "venv",
+    "__pycache__",
+    ".pytest_cache",
+    ".mypy_cache",
+    ".ruff_cache",
+    "dist",
+    "build",
+    "*.egg-info",
+]
+
+[tool.ruff.isort]
+known-first-party = ["llm_orchestrator"]
+force-single-line = false
+lines-after-imports = 2
+
+[tool.coverage.run]
+source = ["llm_orchestrator"]
+omit = [
+    "llm_orchestrator/tests/*",
+    "**/__pycache__/*",
+    "**/.venv/*",
+    "**/venv/*",
+    "setup.py",
+]
+branch = true
+
+[tool.coverage.report]
+# Set to 80% for now (relaxed from 100% due to integration tests requiring API keys)
+fail_under = 80
+show_missing = true
+skip_covered = false
+precision = 2
+
+# Exclude specific lines from coverage
+exclude_lines = [
+    "pragma: no cover",
+    "def __repr__",
+    "def __str__",
+    "raise AssertionError",
+    "raise NotImplementedError",
+    "if __name__ == .__main__.:",
+    "if TYPE_CHECKING:",
+    "@abstractmethod",
+    "@abc.abstractmethod",
+]
+
+[tool.coverage.html]
+directory = "htmlcov"
+
+[tool.bandit]
+# Bandit security configuration
+exclude_dirs = [
+    "tests",
+    ".venv",
+    "venv",
+]
+# Severity: low, medium, high
+severity = "medium"
+# Confidence: low, medium, high
+confidence = "medium"
+# Skip specific test IDs if needed
+# skips = ["B101", "B601"]

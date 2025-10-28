@@ -1,0 +1,71 @@
+# Dependabot configuration for automated dependency updates
+# See: https://docs.github.com/en/code-security/dependabot/dependabot-version-updates
+
+version: 2
+
+updates:
+  # ============================================================================
+  # Python dependencies (pip)
+  # ============================================================================
+  - package-ecosystem: "pip"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "09:00"
+      timezone: "America/New_York"
+
+    # Limit number of open PRs
+    open-pull-requests-limit: 5
+
+    # Assignees and reviewers (customize as needed)
+    # assignees:
+    #   - "awoods187"
+    # reviewers:
+    #   - "awoods187"
+
+    # Labels to add to PRs
+    labels:
+      - "dependencies"
+      - "python"
+      - "automated"
+
+    # Commit message configuration
+    commit-message:
+      prefix: "deps"
+      prefix-development: "deps-dev"
+      include: "scope"
+
+    # Version update strategy
+    versioning-strategy: increase
+
+    # Allow updates for both direct and indirect dependencies
+    allow:
+      - dependency-type: "all"
+
+    # Ignore specific dependencies (if needed)
+    # ignore:
+    #   - dependency-name: "some-package"
+    #     versions: ["1.x"]
+
+  # ============================================================================
+  # GitHub Actions dependencies
+  # ============================================================================
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "09:00"
+      timezone: "America/New_York"
+
+    open-pull-requests-limit: 3
+
+    labels:
+      - "dependencies"
+      - "github-actions"
+      - "automated"
+
+    commit-message:
+      prefix: "ci"
+      include: "scope"

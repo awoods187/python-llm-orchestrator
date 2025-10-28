@@ -1,0 +1,42 @@
+# Example Configuration for LLM Orchestrator
+# Copy this file to config.yaml and update with your API keys
+
+# Active provider and model
+active_provider: "openai"  # Options: openai, anthropic, gemini
+active_model: "gpt-4"      # Must be in the provider's fallback_models list
+
+# Provider configurations
+providers:
+  # OpenAI Configuration
+  openai:
+    # API key - use environment variable reference for security
+    api_key: "${OPENAI_API_KEY}"
+
+    # Fallback models - tried in order if a request fails
+    fallback_models:
+      - "gpt-4"
+      - "gpt-3.5-turbo"
+
+  # Anthropic Configuration
+  anthropic:
+    api_key: "${ANTHROPIC_API_KEY}"
+
+    fallback_models:
+      - "claude-3-opus-20240229"
+      - "claude-3-sonnet-20240229"
+      - "claude-3-haiku-20240307"
+
+  # Google Gemini Configuration
+  gemini:
+    api_key: "${GEMINI_API_KEY}"
+
+    fallback_models:
+      - "gemini-pro"
+
+# Cost tracking configuration
+cost_tracking:
+  # Enable or disable cost tracking
+  enabled: true
+
+  # Path to cost tracking log file
+  log_path: "./llm_costs.log"
